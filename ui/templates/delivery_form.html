@@ -1,0 +1,18 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if not .D.Limits}}<p class="flash note">Add the limits first. <a href="/limits/new">Add limits</a></p>{{end}}
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "number" "Delivery number" "text" "required" "maxlength=40"}}
+{{input .D.F "supplier" "Supplier" "text" "required" "maxlength=80" "list=suppliers"}}
+{{input .D.F "fabric" "Fabric" "text" "required" "maxlength=80"}}
+{{input .D.F "color" "Colour" "text" "required" "maxlength=40"}}
+{{input .D.F "width_cm" "Usable width that was ordered (cm)" "number" "required" "min=10" "step=any"}}
+{{input .D.F "received" "Received on" "date" "required"}}
+{{choose .D.F "limit_set_id" "Limits" .D.Limits "required"}}
+{{input .D.F "note" "Note" "text" "maxlength=500"}}
+</div><datalist id="suppliers">{{range .D.Suppliers}}<option value="{{.}}"></option>{{end}}</datalist>
+<p class="hint">{{if .D.New}}The limits and the scoring settings are copied into the delivery. Later changes of them do not change its results.{{else}}Choosing other limits copies their present figures into this delivery.{{end}}</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

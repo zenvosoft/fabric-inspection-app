@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Deliveries</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button" href="/deliveries/new">Add delivery</a>{{end}}</div></div>
+<form class="filters" method="get" action="/deliveries">{{input .D.F "q" "Delivery, supplier, fabric or colour" "search"}}{{choose .D.F "state" "Show" .D.States}}<button type="submit">Show</button><a class="button ghost" href="/deliveries">Undecided</a></form>
+{{template "deliverytable" .D.Rows}}{{pager .D.Pager}}
+{{end}}

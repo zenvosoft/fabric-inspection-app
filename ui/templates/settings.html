@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card"><h1>Scoring settings</h1>
+<form method="post" action="/settings">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "unit" "Unit" .D.Units "required"}}
+<div class="form-grid">
+{{input .D.F "len1" "1 point up to (mm)" "number" "required" "min=1" "step=any"}}
+{{input .D.F "len2" "2 points up to (mm)" "number" "required" "min=1" "step=any"}}
+{{input .D.F "len3" "3 points up to, above it 4 (mm)" "number" "required" "min=1" "step=any"}}
+{{input .D.F "hole" "Hole: 2 points up to, above it 4 (mm)" "number" "required" "min=0" "step=any"}}
+</div>
+<p class="hint">The usual steps are 3, 6 and 9 inches (76, 152 and 229 mm) and 1 inch (25 mm) for holes. Compare them with the edition of the standard that your contract names. Changes count for new deliveries only.</p>
+<div class="actions"><button type="submit">Save</button></div></form></section>
+{{end}}

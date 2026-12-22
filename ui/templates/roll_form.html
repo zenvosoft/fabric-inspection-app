@@ -1,0 +1,6 @@
+{{define "content"}}
+<section class="card narrow left"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "number" "Roll number" "text" "required" "maxlength=40"}}{{input .D.F "length_m" "Length on the ticket (m)" "number" "required" "min=0" "step=any"}}{{input .D.F "lot" "Dye lot" "text" "maxlength=40"}}{{input .D.F "note" "Note" "text" "maxlength=300"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

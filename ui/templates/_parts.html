@@ -1,0 +1,21 @@
+{{define "history"}}
+<section class="card no-print">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "deliverytable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Delivery</th><th>Supplier</th><th>Fabric</th><th>Received</th><th class="num">Rolls</th><th class="num">Inspected</th><th class="num">Rejected</th><th class="num">Average</th><th class="num">Limit</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/deliveries/{{.ID}}">{{.Number}}</a></td><td>{{.Supplier}}</td><td>{{.Fabric}}, {{.Color}}</td><td>{{date .Received}}</td><td class="num">{{.Rolls}}</td><td class="num">{{.Inspected}} of {{if gt .Chosen .Need}}{{.Chosen}}{{else}}{{.Need}}{{end}}</td><td class="num">{{.Rejected}}</td><td class="num">{{if .Inspected}}<strong>{{printf "%.1f" .Rate}}</strong> <span class="hint">/ {{.Scale.AreaUnit}}</span>{{end}}</td><td class="num">{{num .Limits.MaxLot}}</td><td>{{badge .StateKind .StateText}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No deliveries here.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "rolltable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Roll</th><th>Delivery</th><th>Fabric</th><th>Dye lot</th><th>Shade</th><th class="num">Ticket</th><th class="num">Measured</th><th class="num">Width</th><th class="num">Points</th><th class="num">Result</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/rolls/{{.ID}}">{{.Number}}</a></td><td><a href="/deliveries/{{.DeliveryID}}">{{.Delivery.Number}}</a></td><td>{{.Delivery.Fabric}}, {{.Delivery.Color}}</td><td>{{.Lot}}</td><td>{{.Shade}}</td><td class="num">{{num .LengthM}} m</td><td class="num">{{if .MeasuredM}}{{num .MeasuredM}} m{{end}}</td><td class="num">{{if .Widths}}{{printf "%.1f" .Width}} cm{{end}}</td><td class="num">{{if ne .Status "waiting"}}{{.Points}}{{end}}</td><td class="num">{{if .Result}}<strong>{{printf "%.1f" .Rate}}</strong> <span class="hint">/ {{.Delivery.Scale.AreaUnit}}</span>{{end}}</td><td>{{badge .StateKind .StateText}}</td></tr>
+{{else}}<tr><td colspan="11" class="empty">No rolls here.</td></tr>{{end}}</tbody></table></div>
+{{end}}

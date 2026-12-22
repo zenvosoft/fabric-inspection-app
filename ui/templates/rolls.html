@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Rolls</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/rolls">{{input .D.F "q" "Roll, dye lot, delivery, supplier or fabric" "search"}}{{choose .D.F "state" "State" .D.States}}<button type="submit">Show</button><a class="button ghost" href="/rolls">Clear</a></form>
+{{template "rolltable" .D.Rows}}{{pager .D.Pager}}
+{{end}}

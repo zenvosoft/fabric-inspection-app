@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Defect types</h1>{{if can $ "supervisor"}}<div class="actions"><form method="post" action="/types/common">{{csrf $}}<button class="ghost" type="submit">Add common types</button></form><a class="button" href="/types/new">Add defect type</a></div>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Scored by</th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{.Code}}</td><td>{{if can $ "supervisor"}}<a href="/types/{{.ID}}/edit">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td>{{if .Hole}}Size of the opening{{else}}Length{{end}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No defect types yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

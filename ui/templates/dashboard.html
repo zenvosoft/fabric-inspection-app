@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="page-head"><h1>Fabric inspection</h1>{{if can $ "supervisor"}}<a class="button" href="/deliveries/new">Add delivery</a>{{end}}</div>
+<div id="live" data-refresh="60">
+<div class="stats">
+<div class="stat"><strong>{{len .D.Running}}</strong><span>rolls on the machine</span></div>
+<div class="stat"><strong>{{len .D.Todo}}</strong><span>rolls to inspect</span></div>
+<div class="stat good"><strong>{{.D.Today}}</strong><span>rolls inspected today, {{printf "%.0f" .D.TodayM}} m</span></div>
+<div class="stat{{if .D.Rejected}} bad{{end}}"><strong>{{.D.Rejected}}</strong><span>of them rejected</span></div>
+<div class="stat{{if .D.Decide}} warn{{end}}"><strong>{{len .D.Decide}}</strong><span>deliveries to decide</span></div>
+</div>
+{{if .D.Running}}<h2>On the machine</h2>{{template "rolltable" .D.Running}}{{end}}
+{{if .D.Decide}}<h2>Deliveries to decide</h2>{{template "deliverytable" .D.Decide}}{{end}}
+<h2>Rolls to inspect</h2>{{template "rolltable" .D.Todo}}
+{{if .D.Open}}<h2>Deliveries in inspection</h2>{{template "deliverytable" .D.Open}}{{end}}
+</div>
+{{end}}

@@ -1,0 +1,44 @@
+{{define "content"}}{{$r := .D}}{{$open := not .D.Delivery.Decision}}{{$op := and (can $ "operator") $open}}{{$edit := and (can $ "supervisor") $open}}{{$s := .D.Delivery.Scale}}{{$run := eq .D.Status "running"}}
+<div class="page-head"><h1>Roll {{$r.Number}} {{badge $r.StateKind $r.StateText}}</h1><div class="actions">
+{{if ne $r.Status "waiting"}}<button class="ghost" type="button" data-print>Print</button><a class="button ghost" href="/rolls/{{$r.ID}}/defects.csv">Defects as CSV</a>{{end}}
+{{if $op}}<a class="button ghost" href="/rolls/{{$r.ID}}/edit">Edit</a>{{if eq $r.Status "waiting"}}{{if not $r.Sample}}<form method="post" action="/rolls/{{$r.ID}}/choose">{{csrf $}}<button class="ghost" type="submit">Add to sample</button></form>{{else if $edit}}<form method="post" action="/rolls/{{$r.ID}}/skip">{{csrf $}}<button class="ghost" type="submit">Take out of sample</button></form>{{end}}<form method="post" action="/rolls/{{$r.ID}}/start">{{csrf $}}<button type="submit">Start inspection</button></form>{{end}}{{end}}</div></div>
+<div class="stats"><div class="stat"><strong>{{$r.Points}}</strong><span>points from {{$r.Defects}} defects</span></div>
+<div class="stat{{if eq $r.Status "done"}}{{if gt $r.Rate $r.Delivery.Limits.MaxRoll}} bad{{else}} good{{end}}{{end}}"><strong>{{if eq $r.Status "waiting"}}–{{else}}{{printf "%.1f" $r.Rate}}{{end}}</strong><span>points / {{$s.AreaUnit}}, limit {{num $r.Delivery.Limits.MaxRoll}}{{if $run}} (with the ticket length){{end}}</span></div>
+<div class="stat"><strong>{{num $r.Length}} m</strong><span>{{if $r.MeasuredM}}measured, ticket {{num $r.LengthM}} m{{else}}on the ticket{{end}}</span></div>
+<div class="stat"><strong>{{printf "%.1f" $r.Width}} cm</strong><span>{{if $r.Widths}}average width, narrowest {{num $r.Narrowest}} cm{{else}}ordered width{{end}}</span></div></div>
+{{range $r.Failures}}<p class="flash note"><strong>Outside the limits:</strong> {{.}}</p>{{end}}
+{{if $r.Reason}}<p class="flash note"><strong>{{if $r.Override}}Decided by a manager:{{else}}The result counts again:{{end}}</strong> {{$r.Reason}}</p>{{end}}
+{{if and $run $op}}<div class="grid inspect no-print"><section class="card"><h2>Record a defect</h2>
+<form method="post" action="/rolls/{{$r.ID}}/defects" id="defect" data-len1="{{$s.Len1}}" data-len2="{{$s.Len2}}" data-len3="{{$s.Len3}}" data-hole="{{$s.Hole}}" data-step="{{$s.StepName}}">{{csrf $}}{{formerror $r.F}}
+{{if $r.Types}}<div class="chips" role="radiogroup" aria-label="Defect">{{$chosen := $r.F.Get "type_id"}}{{range $r.Types}}<label class="chip"><input type="radio" name="type_id" value="{{.ID}}" data-hole="{{.Hole}}" required{{if eq (printf "%d" .ID) $chosen}} checked{{end}}><span>{{.Name}}</span></label>{{end}}</div>{{else}}<p class="empty">Add defect types first. <a href="/types">Defect types</a></p>{{end}}
+<div class="form-grid">{{input $r.F "at" "Position (m)" "number" "required" "min=0" "step=any" "autofocus"}}{{input $r.F "across" "From left edge (cm)" "number" "min=0" "step=any"}}{{input $r.F "size" "Size (mm)" "number" "min=0" "step=any"}}{{input $r.F "until" "Runs until (m)" "number" "min=0" "step=any"}}</div>
+<div class="quick" id="quick" hidden></div>
+{{input $r.F "note" "Note" "text" "maxlength=200"}}
+<button class="big" type="submit">Record <span id="score"></span></button></form>
+<p class="hint">Measure the longer side, or the opening of a hole. Fill in "Runs until" for a defect that goes along the roll: every {{$s.StepName}} of it counts 4 points.</p></section>
+<section class="card"><h2>Finish the roll</h2><form method="post" action="/rolls/{{$r.ID}}/finish">{{csrf $}}
+<div class="field"><label for="measured_m">Measured length (m)</label><input id="measured_m" name="measured_m" type="number" step="any" min="0" required></div>
+<div class="field"><label for="width_1">Usable width at the start (cm)</label><input id="width_1" name="width_1" type="number" step="any" min="0" required></div>
+<div class="field"><label for="width_2">in the middle (cm)</label><input id="width_2" name="width_2" type="number" step="any" min="0"></div>
+<div class="field"><label for="width_3">at the end (cm)</label><input id="width_3" name="width_3" type="number" step="any" min="0"></div>
+<div class="field"><label for="shade">Shade group</label><input id="shade" name="shade" maxlength="20" placeholder="A"></div>
+<div class="field"><label for="finish-note">Note</label><input id="finish-note" name="note" maxlength="300" value="{{$r.Note}}"></div>
+<button type="submit">Finish inspection</button></form></section></div><script src="/assets/inspect.js" defer></script>{{end}}
+{{if ne $r.Status "waiting"}}<section class="card"><h2>Defect map</h2><div class="map"><svg viewBox="0 0 1060 215" role="img" aria-label="Map of the defects, start of the roll on the left">
+<rect class="fabric" x="44" y="10" width="1000" height="150"></rect>
+{{range $r.Map.Full}}<rect class="full" x="{{.X}}" y="10" width="{{.W}}" height="150"></rect>{{end}}
+{{range $r.Map.Ticks}}<line class="tick" x1="{{.X}}" y1="10" x2="{{.X}}" y2="190"></line><text x="{{.X}}" y="208" text-anchor="middle">{{.Text}}</text>{{end}}
+<text x="38" y="20" text-anchor="end">left</text><text x="38" y="160" text-anchor="end">right</text>
+{{range $r.Map.Dots}}{{if .W}}<rect class="{{.Class}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="6"><title>{{.Text}}</title></rect>{{else}}<circle class="{{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"><title>{{.Text}}</title></circle>{{end}}{{end}}
+</svg></div><p class="hint">Metres from the start of the roll, {{$r.Map.WidthText}} wide. <span class="key p1">1</span> <span class="key p2">2</span> <span class="key p3">3</span> <span class="key p4">4 points</span> <span class="key full">{{$s.StepName}} with 4 points</span>{{if $r.Map.Unmeasured}} Defects below the fabric have no distance from the edge.{{end}}</p>
+{{range $r.Patterns}}<p class="flash note"><strong>{{.Type}}</strong> {{.Text}}</p>{{end}}</section>
+<h2>Defects</h2><div class="table-wrap"><table><thead><tr><th class="num">Position</th><th class="num">From left</th><th>Defect</th><th class="num">Size</th><th class="num">Points</th><th>Note</th><th>By</th><th></th></tr></thead>
+<tbody>{{range $r.List}}<tr><td class="num">{{num .At}}{{if .Until}} to {{num .Until}}{{end}} m</td><td class="num">{{if ge .AcrossCM 0.0}}{{num .AcrossCM}} cm{{end}}</td><td>{{.Type.Name}}</td><td class="num">{{if .Until}}running{{else}}{{num .SizeMM}} mm{{end}}</td><td class="num">{{if .Until}}4 per {{$s.StepName}}{{else}}{{.Points}}{{end}}</td><td>{{.Note}}</td><td>{{.By}}</td><td>{{if and $run $op}}<form method="post" action="/defects/{{.ID}}/remove" data-confirm="Remove this defect?">{{csrf $}}<button class="small ghost" type="submit">Remove</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No defects recorded.</td></tr>{{end}}</tbody></table></div>{{end}}
+<section class="card"><dl class="facts"><dt>Delivery</dt><dd><a href="/deliveries/{{$r.DeliveryID}}">{{$r.Delivery.Number}}</a>, {{$r.Delivery.Supplier}}</dd><dt>Fabric</dt><dd>{{$r.Delivery.Fabric}}, {{$r.Delivery.Color}}</dd>{{if $r.Lot}}<dt>Dye lot</dt><dd>{{$r.Lot}}</dd>{{end}}{{if $r.Shade}}<dt>Shade group</dt><dd>{{$r.Shade}}</dd>{{end}}{{if $r.MeasuredM}}<dt>Missing length</dt><dd>{{pct $r.ShortPct}}</dd>{{end}}{{if $r.Inspector}}<dt>Inspector</dt><dd>{{$r.Inspector}}</dd>{{end}}{{if not $r.DoneAt.IsZero}}<dt>Finished</dt><dd>{{datetime $r.DoneAt}}</dd>{{end}}{{if $r.Note}}<dt>Note</dt><dd>{{$r.Note}}</dd>{{end}}</dl>
+<p class="hint">Points / {{$s.AreaUnit}} = points × 100 ÷ (length × width), both in {{$s.StepName}}s. One {{$s.StepName}} of the roll counts 4 points at most.</p></section>
+{{if and $edit (eq $r.Status "done")}}<div class="grid two no-print"><section class="card"><h2>Decide against the result</h2><form class="inline" method="post" action="/rolls/{{$r.ID}}/override">{{csrf $}}<div class="field"><label for="decision">Decision</label><select id="decision" name="decision"><option value="">Result counts</option><option value="accepted">Accept</option><option value="rejected">Reject</option></select></div><div class="field grow"><label for="override">Reason</label><input id="override" name="reason" required maxlength="200"></div><button class="ghost" type="submit">Save</button></form></section>
+<section class="card"><h2>Inspect again</h2><form class="inline" method="post" action="/rolls/{{$r.ID}}/reopen">{{csrf $}}<div class="field grow"><label for="reopen">Reason</label><input id="reopen" name="reason" required maxlength="200"></div><button class="ghost" type="submit">Put on the machine</button></form></section></div>{{end}}
+{{if and $edit (eq $r.Status "waiting")}}<form method="post" action="/rolls/{{$r.ID}}/delete" data-confirm="Delete this roll?">{{csrf $}}<p><button class="danger" type="submit">Delete roll</button></p></form>{{end}}
+{{template "history" $r.History}}
+{{end}}

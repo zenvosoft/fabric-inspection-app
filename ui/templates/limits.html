@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Limits</h1>{{if can $ "supervisor"}}<a class="button" href="/limits/new">Add limits</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th class="num">One roll</th><th class="num">Average of a delivery</th><th class="num">Rolls to inspect</th><th class="num">Missing length</th><th class="num">Missing width</th><th>Source</th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{if can $ "supervisor"}}<a href="/limits/{{.ID}}/edit">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td class="num">{{num .MaxRoll}}</td><td class="num">{{num .MaxLot}}</td><td class="num">{{pct .SamplePct}}</td><td class="num">{{pct .ShortPct}}</td><td class="num">{{num .NarrowCM}} cm</td><td>{{.Note}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="8" class="empty">No limits yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">The four-point system says how to count, not how many points are acceptable. Take the limits from your contract or your customer's manual.</p>
+{{end}}

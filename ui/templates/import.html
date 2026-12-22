@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="card"><h1>Add rolls to {{.D.Delivery.Number}}</h1>
+<form method="post" action="{{.D.Action}}" enctype="multipart/form-data">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "unit" "Lengths are in" .D.Units "required"}}
+<div class="field"><label for="file">Packing list as a CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D.F "text" "or type the rolls: number, length, dye lot"}}
+<div class="actions"><button type="submit">Add rolls</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>
+<p class="hint">One roll per line, such as <code>R-101, 85.5, LOT-7</code>. Commas, semicolons or tabs separate the columns. With a first line <code>roll,length,lot</code> the columns may stand in any order. If one line is wrong, nothing is added.</p></section>
+{{end}}

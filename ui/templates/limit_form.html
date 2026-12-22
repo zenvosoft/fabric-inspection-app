@@ -1,0 +1,16 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "Name, such as a customer or fabric group" "text" "required" "maxlength=60"}}
+{{input .D.F "max_roll" "Most points of one roll per 100 yd² or m²" "number" "required" "min=0" "step=any"}}
+{{input .D.F "max_lot" "Highest average of a delivery" "number" "required" "min=0" "step=any"}}
+{{input .D.F "sample_pct" "Rolls to inspect (%)" "number" "required" "min=1" "max=100" "step=any"}}
+{{input .D.F "short_pct" "Accepted missing length (%)" "number" "required" "min=0" "step=any"}}
+{{input .D.F "narrow_cm" "Accepted missing width (cm)" "number" "required" "min=0" "step=any"}}
+{{input .D.F "note" "Source, such as contract and page" "text" "maxlength=200"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}<p class="hint">Deliveries that exist keep the figures they were created with.</p>{{end}}
+<p class="hint">The points refer to the unit in the scoring settings. A limit for 100 yd² is not the same as one for 100 m².</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

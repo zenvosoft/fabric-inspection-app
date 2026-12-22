@@ -1,0 +1,11 @@
+{{define "content"}}{{$r := .D}}
+<div class="page-head"><h1>Reports</h1><a class="button ghost" href="{{$r.Export}}">Suppliers as CSV</a></div>
+<form class="filters" method="get" action="/reports">{{input $r.F "from" "From" "date"}}{{input $r.F "to" "To" "date"}}{{choose $r.F "supplier" "Supplier" $r.Suppliers}}<button type="submit">Show</button></form>
+<div class="stats"><div class="stat"><strong>{{$r.Total.Rolls}}</strong><span>rolls inspected</span></div><div class="stat"><strong>{{printf "%.0f" $r.Total.Metres}} m</strong><span>inspected</span></div><div class="stat{{if $r.Total.Rejected}} bad{{end}}"><strong>{{$r.Total.Rejected}}</strong><span>rolls rejected, {{pct $r.Total.RejectPct}}</span></div><div class="stat"><strong>{{printf "%.1f" $r.Total.MissingM}} m</strong><span>missing against the tickets</span></div></div>
+<h2>Suppliers</h2>
+<div class="table-wrap"><table><thead><tr><th>Supplier</th><th class="num">Deliveries decided</th><th class="num">Rejected</th><th class="num">Rolls</th><th class="num">Rejected</th><th class="num">Metres</th><th class="num">Missing</th><th class="num">/ 100 yd²</th><th class="num">/ 100 m²</th></tr></thead>
+<tbody>{{range $r.Report.Suppliers}}<tr><td>{{.Name}}</td><td class="num">{{.Deliveries}}</td><td class="num">{{.Refused}}</td><td class="num">{{.Rolls}}</td><td class="num">{{.Rejected}} ({{pct .RejectPct}})</td><td class="num">{{printf "%.0f" .Metres}}</td><td class="num">{{printf "%.1f" .MissingM}}</td><td class="num">{{if .RateYards}}{{printf "%.1f" .RateYards}}{{end}}</td><td class="num">{{if .RateMetres}}{{printf "%.1f" .RateMetres}}{{end}}</td></tr>{{else}}<tr><td colspan="9" class="empty">Nothing was inspected in this period.</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>Defects by points</h2>{{if $r.Bars}}{{bars $r.Bars}}{{else}}<p class="empty">No defects in this period.</p>{{end}}</section>
+<h2>Inspected rolls</h2>{{template "rolltable" $r.Shown}}{{pager $r.Pager}}
+<p class="hint">Average of a supplier = all points × 100 ÷ all inspected area, separately for deliveries scored per yard and per metre. Defects by points count each defect by itself, before the limit of 4 points per yard or metre.</p>
+{{end}}
